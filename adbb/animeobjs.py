@@ -680,7 +680,7 @@ class File(AniDBObj):
                 try:
                     self._part = int(m.group(2))
                 except ValueError:
-                    self._part = adbb.mapper.roman_numbering[m.group(2)]
+                    self._part = adbb.mapper.roman_numbering[m.group(2).lower()]
                 return self._part
         return None
 
