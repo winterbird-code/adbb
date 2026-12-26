@@ -1432,7 +1432,7 @@ class File(AniDBObj):
                 if ret:
                     break
             if not ret:
-                adbb.log.debug("file '{}': could not figure out episode number(s)".format(filename))
+                adbb.log.warning("file '{}': could not figure out episode number(s)".format(filename))
                 return []
         m = re.match(adbb.fileinfo.specials_re, ret[0])
         if len(ret) == 2:
