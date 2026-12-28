@@ -350,20 +350,34 @@ class Anime(AniDBObj):
                 }
         base_url = 'https://webservice.fanart.tv/'
 
-        # Currently fanart.tv only supports tvdbids for tv fanart
-        tv_id = self.extid('thetvdb', 'tv')
-        movie_ids = [x for x in [self.extid('tmdb', 'movie'), self.extid('imdb', 'movie')] if x]
+        tvdb_id = self.extid('thetvdb', 'tv')
+        tmdb_id = self.extid('tmdb', 'tv')
+        imdb_id = self.extid('imdb', 'movie')
+        tmdbm_id = self.extid('tmdb', 'movie')
         urls = []
-        for i in movie_ids:
-            if type(i) == str:
-                urls.append(urllib.parse.urljoin(base_url, f'/v3.2/movies/{i}'))
-            elif type(i) == list:
-                urls.extend([urllib.parse.urljoin(base_url, f'/v3.2/movies/{x}') for x in i])
-        if tv_id:
-            urls.append(urllib.parse.urljoin(base_url, f'/v3.2/tv/{tv_id}'))
+        if tmdbm_id:
+            params = { 'source': 'tmdb' }
+            if type(tmdbm_id) == str:
+                urls.append((params, urllib.parse.urljoin(base_url, f'/v3.2/movies/{tmdbm_id}')))
+            elif type(tmdbm_id) == list:
+                urls.extend([(params, urllib.parse.urljoin(base_url, f'/v3.2/movies/{x}')) for x in tmdbm_id])
+        if imdb_id:
+            params = { 'source': 'imdb' }
+            if type(imdb_id) == str:
+                urls.append((params, urllib.parse.urljoin(base_url, f'/v3.2/movies/{imdb_id}')))
+            elif type(imdb_id) == list:
+                urls.extend([(params, urllib.parse.urljoin(base_url, f'/v3.2/movies/{x}')) for x in imdb_id])
 
-        for url in urls:
-            req = urllib.request.Request(url, headers=headers)
+        if tvdb_id:
+            params = { 'source': 'tvdb' }
+            urls.append((params, urllib.parse.urljoin(base_url, f'/v3.2/tv/{tvdb_id}')))
+        if tmdb_id:
+            params = { 'source': 'tmdb' }
+            urls.append((params, urllib.parse.urljoin(base_url, f'/v3.2/tv/{tmdb_id}')))
+
+        for params,url in urls:
+            full_url = f'{url}?{urllib.parse.urlencode(params)}'
+            req = urllib.request.Request(full_url, headers=headers)
             try:
                 with urllib.request.urlopen(req) as f:
                     res = json.loads(f.read())
